@@ -1,0 +1,23 @@
+name: MOTO TERMUX Web Validation
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app.js"
+      - "index.html"
+      - ".github/workflows/web-check.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate JavaScript syntax
+        run: node --check app.js
+      - name: Verify installer command and button
+        run: |
+          grep -Fq 'case "install":' app.js
+          grep -Fq 'install moto-termux' app.js
+          grep -Fq 'data-command="install moto-termux"' index.html
