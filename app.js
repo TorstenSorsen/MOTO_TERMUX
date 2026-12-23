@@ -136,7 +136,7 @@ function executeLine(raw, context = { recordHistory: true, depth: 0, budget: { c
       break;
     case "help":
       section("COMMANDES DISPONIBLES", [
-        "help — afficher cette aide",
+        "help — afficher cette aide",\n        "install moto-termux — télécharger l’application Android compagnon",
         "clear — effacer l'écran",
         "date / time — date et heure locales",
         "echo <texte> — afficher un texte",
