@@ -19,7 +19,7 @@
   <div>
     <p class="eyebrow">LOCAL WEB TERMINAL <span>v2.0</span></p>
     <h1>CONTROL<span>.</span><br>WITHOUT ROOT.</h1>
-    <p class="intro">Un environnement terminal dans ton navigateur. Commandes locales, scripts contrôlés et diagnostics Web — sans prétendre être un shell Android.</p>
+    <p class="intro">Terminal Web et passerelle de téléchargement vers l’application Android compagnon. Les commandes Web restent limitées aux API du navigateur.</p>
   </div>
   <div class="device-card">
     <div class="device-icon">M</div>
@@ -46,7 +46,7 @@
   </form>
 </section>
 <section class="tool-grid">
-  <article class="tool-card"><span class="card-icon">⌁</span><div><h2>Diagnostics navigateur</h2><p>Plateforme déclarée, langue, connexion et dimensions d'écran.</p><button data-command="device" type="button">EXÉCUTER DEVICE ↗</button></div></article>
+  <article class="tool-card"><span class="card-icon">⬇</span><div><h2>Application Android</h2><p>Télécharger l’APK compagnon depuis ce terminal. Installation confirmée par Android.</p><button data-command="install moto-termux" type="button">INSTALLER MOTO TERMUX ↗</button></div></article>\n  <article class="tool-card"><span class="card-icon">⌁</span><div><h2>Diagnostics navigateur</h2><p>Plateforme déclarée, langue, connexion et dimensions d'écran.</p><button data-command="device" type="button">EXÉCUTER DEVICE ↗</button></div></article>
   <article class="tool-card"><span class="card-icon">▤</span><div><h2>Fichiers locaux</h2><p>Importer un script texte sélectionné ou exporter un script enregistré.</p><button id="import-btn" type="button">IMPORTER UN FICHIER ↗</button></div></article>
   <article class="tool-card"><span class="card-icon">▣</span><div><h2>Gestionnaire de scripts</h2><p>Enregistrer et relancer des séquences avec limites anti-boucle.</p><button data-command="scripts" type="button">VOIR LES SCRIPTS ↗</button></div></article>
   <article class="tool-card"><span class="card-icon">◉</span><div><h2>Limites d'accès</h2><p>Comprendre précisément ce que Chrome autorise ou bloque.</p><button data-command="limits" type="button">VOIR LES LIMITES ↗</button></div></article>
@@ -56,7 +56,7 @@
   <div><span class="section-kicker">STOCKAGE</span><strong id="storage-state">LOCAL</strong><small>Scripts stockés dans le navigateur de ce site.</small></div>
   <div><span class="section-kicker">PERMISSIONS</span><strong>EXPLICITES</strong><small>Les fichiers nécessitent ton action.</small></div>
 </section>
-<footer><span>MOTO TERMUX © 2026</span><span>WEB APIs ONLY · NO ROOT · NO ADB</span><a href="README.md">À PROPOS</a></footer>
+<footer><span>MOTO TERMUX © 2026</span><span>WEB APIs + ANDROID APP APIs · NO ROOT · NO ADB</span><a href="README.md">À PROPOS</a></footer>
 <input id="file-picker" type="file" accept=".txt,text/plain" hidden>
 </main>
 </body>

@@ -128,6 +128,12 @@ function executeLine(raw, context = { recordHistory: true, depth: 0, budget: { c
   const args = parts;
 
   switch (cmd) {
+    case "install":
+      if (args[0] !== "moto-termux") { print("Usage : install moto-termux", "warning"); break; }
+      print("Téléchargement de l'APK Android depuis GitHub Releases…", "success");
+      print("Android demandera confirmation avant toute installation.", "warning");
+      window.location.href = "https://github.com/TorstenSorsen/MOTO_TERMUX/releases/download/android-latest/moto-termux.apk";
+      break;
     case "help":
       section("COMMANDES DISPONIBLES", [
         "help — afficher cette aide",

@@ -55,3 +55,14 @@ Le stockage local peut être effacé par le navigateur, par les réglages de don
 Le dépôt est publié avec GitHub Pages. Les changements poussés sur la branche publiée sont ensuite déployés par le workflow Pages configuré dans le dépôt.
 
 Licence : MIT.
+
+
+## Application Android compagnon
+
+Le sous-dossier `android/` contient une application Android native distincte. Le workflow GitHub Actions compile un APK debug et le publie dans une préversion GitHub Release nommée `android-latest`.
+
+Depuis le terminal Web, la commande `install moto-termux` ouvre le téléchargement. Android doit ensuite afficher son écran de confirmation : aucune installation silencieuse n'est possible.
+
+Commandes natives : `help`, `device`, `battery`, `storage`, `open-settings`, `open-app-settings`, `share <texte>`, `web`, `clear`, `version`.
+
+Cette version est un compagnon Android natif à commandes autorisées, pas un shell système complet. Elle n'exécute pas de commandes arbitraires, ne possède pas ROOT et ne contourne pas les contrôles parentaux ou les autorisations Android.
