@@ -21,3 +21,9 @@ jobs:
           grep -Fq 'case "install":' app.js
           grep -Fq 'install moto-termux' app.js
           grep -Fq 'data-command="install moto-termux"' index.html
+      - name: Verify Web shell boundaries
+        run: |
+          grep -Fq 'function hasShellOperators(line)' app.js
+          grep -Fq 'case "selftest":' app.js
+          grep -Fq 'Syntaxe Bash non prise en charge' app.js
+          grep -Fq 'MOTO TERMUX WEB [Version 2.1.0]' index.html
