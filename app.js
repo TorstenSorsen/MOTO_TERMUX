@@ -144,7 +144,11 @@ function executeLine(raw, context = { recordHistory: true, depth: 0, budget: { c
 
   switch (cmd) {
     case "install":
-      if (args[0] !== "moto-termux") { print("Usage : install moto-termux", "warning"); break; }
+      if (!["termux", "moto-termux"].includes((args[0] || "").toLowerCase())) {
+        print("Usage : install termux", "warning");
+        print("Alias accepté : install moto-termux", "info");
+        break;
+      }
       print("Téléchargement de l’APK MOTO TERMUX signé…", "success");
       print("À la fin du téléchargement, ouvre le fichier depuis les téléchargements Chrome. Android affichera son installateur et peut demander d’autoriser Chrome comme source d’installation.", "warning");
       window.location.href = "https://github.com/TorstenSorsen/MOTO_TERMUX/releases/download/android-signed/moto-termux.apk";
@@ -152,7 +156,8 @@ function executeLine(raw, context = { recordHistory: true, depth: 0, budget: { c
     case "help":
       section("COMMANDES DISPONIBLES", [
         "help — afficher cette aide",
-        "install moto-termux — télécharger l’application Android compagnon",
+        "install termux — télécharger l’APK Android Termux",
+        "install moto-termux — alias de install termux",
         "clear — effacer l'écran",
         "date / time — date et heure locales",
         "echo <texte> — afficher un texte",
