@@ -14,7 +14,7 @@ jobs:
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
       TERMUX_PACKAGE_VARIANT: apt-android-7
       TERMUX_SPLIT_APKS_FOR_RELEASE_BUILDS: "0"
-      TERMUX_APP_VERSION_NAME: 0.118.3+mototermux
+      TERMUX_APP_VERSION_NAME: 0.118.3
       TERMUX_APK_VERSION_TAG: moto-termux-preview
       TERMUX_UPSTREAM_COMMIT: e61a5bec9cb0a4b69476c35d08381a3ab94c6c4d
     steps:
@@ -42,27 +42,11 @@ jobs:
           ACTUAL="$(git rev-parse HEAD)"
           test "$ACTUAL" = "$TERMUX_UPSTREAM_COMMIT"
           echo "Building official Termux source commit: $ACTUAL"
-      - name: Rebrand visible application name
+      - name: Verify official Termux application identity
         working-directory: android/termux-upstream
         run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("app/build.gradle")
-          s = p.read_text()
-          old = 'manifestPlaceholders.TERMUX_APP_NAME = "Termux"'
-          new = 'manifestPlaceholders.TERMUX_APP_NAME = "MOTO TERMUX"'
-          if old not in s:
-              raise SystemExit("Expected upstream manifest placeholder was not found.")
-          p.write_text(s.replace(old, new, 1))
-
-          p = Path("app/src/main/res/values/strings.xml")
-          s = p.read_text()
-          old = '<!ENTITY TERMUX_APP_NAME "Termux">'
-          new = '<!ENTITY TERMUX_APP_NAME "MOTO TERMUX">'
-          if old not in s:
-              raise SystemExit("Expected upstream app-name XML entity was not found.")
-          p.write_text(s.replace(old, new, 1))
-          PY
+          grep -F 'manifestPlaceholders.TERMUX_APP_NAME = "Termux"' app/build.gradle
+          grep -F '<!ENTITY TERMUX_APP_NAME "Termux">' app/src/main/res/values/strings.xml
       - name: Build genuine Termux application and Android 7+ bootstrap
         working-directory: android/termux-upstream
         run: ./gradlew --no-daemon assembleDebug
@@ -75,7 +59,7 @@ jobs:
           "$APKSIGNER" verify --verbose "$APK"
           "$AAPT" dump badging "$APK" | grep -F "package: name='com.termux'"
           "$AAPT" dump badging "$APK" | tee /tmp/moto-termux-badging.txt
-          grep -E "^application-label(-[^:]*)?:'MOTO TERMUX'" /tmp/moto-termux-badging.txt
+          grep -E "^application-label(-[^:]*)?:'Termux'" /tmp/moto-termux-badging.txt
           mkdir -p dist
           cp "$APK" dist/moto-termux-preview.apk
           sha256sum dist/moto-termux-preview.apk > dist/moto-termux-preview.apk.sha256
@@ -123,9 +107,9 @@ jobs:
         uses: ncipollo/release-action@v1
         with:
           tag: android-signed
-          name: MOTO TERMUX — APK signé
+          name: Termux officiel — APK signé
           body: |
-            APK de distribution compilé depuis le code officiel Termux et signé avec la clé privée durable du propriétaire du dépôt.
+            APK Termux officiel, compilé depuis termux/termux-app. Seul le nom du fichier de distribution est personnalisé ; le nom de l’application reste Termux.
             Conserver cette clé en sécurité : les futures mises à jour devront utiliser exactement la même clé.
             Package Android : com.termux.
           prerelease: false
@@ -140,10 +124,10 @@ jobs:
         uses: ncipollo/release-action@v1
         with:
           tag: android-termux-preview
-          name: MOTO TERMUX — aperçu basé sur Termux officiel
+          name: Termux officiel — aperçu
           body: |
             APK de prévisualisation compilé depuis le dépôt officiel termux/termux-app.
-            Nom affiché personnalisé : MOTO TERMUX.
+            Nom affiché : Termux (nom officiel).
             Variante bootstrap : apt-android-7 (Android 7 et versions ultérieures).
             Cette compilation utilise la configuration de signature debug publique de l'amont : elle sert aux essais uniquement, pas à une distribution de confiance ni à des mises à jour pérennes.
             Le package Android reste com.termux pour conserver la compatibilité avec le bootstrap et les dépôts Termux.
