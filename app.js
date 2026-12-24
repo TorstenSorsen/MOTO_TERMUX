@@ -132,7 +132,7 @@ function executeLine(raw, context = { recordHistory: true, depth: 0, budget: { c
       if (args[0] !== "moto-termux") { print("Usage : install moto-termux", "warning"); break; }
       print("Téléchargement de l'APK Android depuis GitHub Releases…", "success");
       print("Android demandera confirmation avant toute installation.", "warning");
-      window.location.href = "https://github.com/TorstenSorsen/MOTO_TERMUX/releases/download/android-latest/moto-termux.apk";
+      window.location.href = "https://github.com/TorstenSorsen/MOTO_TERMUX/releases/download/android-signed/moto-termux.apk";
       break;
     case "help":
       section("COMMANDES DISPONIBLES", [
@@ -387,5 +387,40 @@ $("file-picker").addEventListener("change", async event => {
 window.addEventListener("online", () => print("Événement navigateur : connexion déclarée en ligne.", "success"));
 window.addEventListener("offline", () => print("Événement navigateur : connexion déclarée hors ligne.", "warning"));
 refreshLabels();
+let deferredInstallPrompt = null;
+const pwaButton = $("pwa-install");
+const pwaStatus = $("pwa-status");
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  pwaButton.disabled = false;
+  pwaButton.textContent = "INSTALLER MOTO TERMUX WEB";
+  pwaStatus.textContent = "Chrome propose l’installation de la version Web.";
+});
+pwaButton.addEventListener("click", async () => {
+  if (!deferredInstallPrompt) {
+    pwaStatus.textContent = "Dans Chrome : menu ⋮ > Installer l’application, ou Ajouter à l’écran d’accueil.";
+    return;
+  }
+  deferredInstallPrompt.prompt();
+  const choice = await deferredInstallPrompt.userChoice;
+  pwaStatus.textContent = choice.outcome === "accepted" ? "Installation Web acceptée." : "Installation Web annulée.";
+  deferredInstallPrompt = null;
+  pwaButton.disabled = true;
+});
+window.addEventListener("appinstalled", () => {
+  pwaStatus.textContent = "MOTO TERMUX Web est installée.";
+  pwaButton.textContent = "APPLICATION WEB INSTALLÉE";
+  pwaButton.disabled = true;
+});
+if ("serviceWorker" in navigator && window.isSecureContext) {
+  navigator.serviceWorker.register("./sw.js").then(() => {
+    pwaStatus.textContent = "Application Web prête. Utilise le menu Chrome pour l’installer si le bouton n’apparaît pas.";
+  }).catch(() => {
+    pwaStatus.textContent = "Mode hors ligne indisponible dans ce navigateur.";
+  });
+} else {
+  pwaStatus.textContent = "Cette page doit être ouverte en HTTPS pour l’installation Web.";
+}
 if (!window.isSecureContext) print("Attention : certaines API nécessitent HTTPS.", "warning");
 })();
