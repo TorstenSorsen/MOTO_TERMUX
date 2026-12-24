@@ -80,7 +80,7 @@ class MainActivity : Activity() {
         root.addView(prompt)
         input = EditText(this).apply {
             hint = "commande…"
-            setTextColor(foreground)
+            setTextColor(mainTextColor)
             setHintTextColor(mutedTextColor)
             setSingleLine(true)
             textSize = 14f
