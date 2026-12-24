@@ -5,6 +5,7 @@ on:
     paths:
       - "app.js"
       - "index.html"
+      - "sw.js"
       - ".github/workflows/web-check.yml"
   workflow_dispatch:
 permissions:
@@ -20,8 +21,10 @@ jobs:
         run: |
           grep -Fq 'case "install":' app.js
           grep -Fq 'install moto-termux' app.js
-          grep -Fq 'window.location.href = "mototermux://install-termux"' app.js
-          grep -Fq 'href="mototermux://install-termux"' index.html
+          grep -Fq 'case "install":' app.js
+          grep -Fq 'termux-app_v0.118.3%2Bapt-android-7-github-debug_universal.apk' app.js
+          grep -Fq 'termux-app_v0.118.3%2Bapt-android-7-github-debug_universal.apk' index.html
+          grep -Fq 'moto-termux-pwa-v5' sw.js
           grep -Fq 'id="android-apk-download"' index.html
       - name: Verify Web shell boundaries
         run: |
