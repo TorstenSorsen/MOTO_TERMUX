@@ -26,22 +26,22 @@ class MainActivity : Activity() {
     private var historyIndex = 0
     private val startedAt = System.currentTimeMillis()
     private val green = 0xFF75F0B0.toInt()
-    private val background = 0xFF090D12.toInt()
-    private val foreground = 0xFFE7EDF4.toInt()
-    private val muted = 0xFF91A0AE.toInt()
+    private val bgColor = 0xFF090D12.toInt()
+    private val mainTextColor = 0xFFE7EDF4.toInt()
+    private val mutedTextColor = 0xFF91A0AE.toInt()
     private val maxReadBytes = 256 * 1024
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         home = File(filesDir, "terminal").apply { mkdirs() }
         currentDir = home
-        window.statusBarColor = background
-        window.navigationBarColor = background
+        window.statusBarColor = bgColor
+        window.navigationBarColor = bgColor
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(18, 22, 18, 16)
-            setBackgroundColor(background)
+            setBackgroundColor(bgColor)
         }
         root.addView(TextView(this).apply {
             text = "MOTO TERMUX / ANDROID"
@@ -52,14 +52,14 @@ class MainActivity : Activity() {
         root.addView(TextView(this).apply {
             text = "LOCAL COMMAND ENVIRONMENT • SANDBOXED FILESYSTEM • NO ROOT"
             textSize = 9f
-            setTextColor(muted)
+            setTextColor(mutedTextColor)
             setPadding(0, 7, 0, 16)
         })
 
         output = TextView(this).apply {
             text = "MOTO TERMUX Android 1.1.0\nEnvironnement natif initialisé.\nTape help pour les commandes.\n\n"
             textSize = 13f
-            setTextColor(foreground)
+            setTextColor(mainTextColor)
             typeface = Typeface.MONOSPACE
             setPadding(12, 12, 12, 12)
         }
@@ -81,7 +81,7 @@ class MainActivity : Activity() {
         input = EditText(this).apply {
             hint = "commande…"
             setTextColor(foreground)
-            setHintTextColor(muted)
+            setHintTextColor(mutedTextColor)
             setSingleLine(true)
             textSize = 14f
             typeface = Typeface.MONOSPACE
