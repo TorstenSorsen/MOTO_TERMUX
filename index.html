@@ -6,6 +6,9 @@
 <meta name="theme-color" content="#090d12">
 <meta name="description" content="MOTO TERMUX — environnement terminal Web local utilisant les API autorisées par le navigateur.">
 <title>MOTO TERMUX 2.0</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon.svg">
 <link rel="stylesheet" href="style.css">
 <script src="app.js" defer></script>
 </head>
@@ -46,6 +49,7 @@
   </form>
 </section>
 <section class="tool-grid">
+  <article class="tool-card"><span class="card-icon">▣</span><div><h2>Installer la version web</h2><p>Ajouter MOTO TERMUX à l’écran d’accueil depuis Chrome. Cette PWA reste une application Web.</p><button id="pwa-install" type="button" disabled>INSTALLATION WEB INDISPONIBLE</button><small id="pwa-status" class="pwa-status">Vérification de la compatibilité…</small></div></article>
   <article class="tool-card"><span class="card-icon">⬇</span><div><h2>Application Android</h2><p>Télécharger l’APK compagnon depuis ce terminal. Installation confirmée par Android.</p><button data-command="install moto-termux" type="button">INSTALLER MOTO TERMUX ↗</button></div></article>
   <article class="tool-card"><span class="card-icon">⌁</span><div><h2>Diagnostics navigateur</h2><p>Plateforme déclarée, langue, connexion et dimensions d'écran.</p><button data-command="device" type="button">EXÉCUTER DEVICE ↗</button></div></article>
   <article class="tool-card"><span class="card-icon">▤</span><div><h2>Fichiers locaux</h2><p>Importer un script texte sélectionné ou exporter un script enregistré.</p><button id="import-btn" type="button">IMPORTER UN FICHIER ↗</button></div></article>
