@@ -65,7 +65,8 @@ jobs:
           AAPT="${ANDROID_HOME}/build-tools/36.0.0/aapt"
           "$APKSIGNER" verify --verbose "$APK"
           "$AAPT" dump badging "$APK" | grep -F "package: name='com.termux'"
-          "$AAPT" dump badging "$APK" | grep -F "application-label:'MOTO TERMUX'"
+          "$AAPT" dump badging "$APK" | tee /tmp/moto-termux-badging.txt
+          grep -E "^application-label(-[^:]*)?:'MOTO TERMUX'" /tmp/moto-termux-badging.txt
           mkdir -p dist
           cp "$APK" dist/moto-termux-preview.apk
           sha256sum dist/moto-termux-preview.apk > dist/moto-termux-preview.apk.sha256
