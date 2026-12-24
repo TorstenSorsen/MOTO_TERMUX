@@ -390,6 +390,8 @@ refreshLabels();
 let deferredInstallPrompt = null;
 const pwaButton = $("pwa-install");
 const pwaStatus = $("pwa-status");
+pwaButton.disabled = false;
+pwaButton.textContent = "VOIR LES OPTIONS D’INSTALLATION";
 window.addEventListener("beforeinstallprompt", event => {
   event.preventDefault();
   deferredInstallPrompt = event;
