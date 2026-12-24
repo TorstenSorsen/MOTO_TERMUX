@@ -63,6 +63,6 @@ Le sous-dossier `android/` contient une application Android native distincte. Le
 
 Depuis le terminal Web, la commande `install moto-termux` ouvre le téléchargement. Android doit ensuite afficher son écran de confirmation : aucune installation silencieuse n'est possible.
 
-Commandes natives : `help`, `device`, `battery`, `storage`, `open-settings`, `open-app-settings`, `share <texte>`, `web`, `clear`, `version`.
+Commandes natives : `help`, `clear`, `date`, `time`, `uptime`, `whoami`, `uname`, `env`, `history`, `pwd`, `ls`, `cd`, `mkdir`, `touch`, `cat`, `write`, `append`, `rm`, `device`, `battery`, `storage`, `open-settings`, `open-app-settings`, `share`, `web`, `version`. Les commandes de fichiers agissent uniquement dans le dossier privé `files/terminal` de cette application. Les fichiers sont séparés du stockage des autres applications ; `rm` supprime uniquement des fichiers, jamais des dossiers. La lecture de fichiers est limitée à 256 Ko. L'historique natif reste en mémoire pendant la session.
 
-Cette version est un compagnon Android natif à commandes autorisées, pas un shell système complet. Elle n'exécute pas de commandes arbitraires, ne possède pas ROOT et ne contourne pas les contrôles parentaux ou les autorisations Android.
+Cette version est un compagnon Android natif avec un mini-environnement de commandes et un système de fichiers privé isolé. Elle n'est toujours pas Termux : elle ne lance pas de processus shell, ne fournit pas Linux, `pkg` ou des paquets Debian, ne possède pas ROOT et ne contourne pas les contrôles parentaux ou les autorisations Android. Les commandes `open-settings` et `open-app-settings` ouvrent les écrans Android correspondants ; elles ne modifient pas silencieusement les réglages.
