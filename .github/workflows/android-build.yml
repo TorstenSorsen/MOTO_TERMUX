@@ -1,8 +1,8 @@
-name: MOTO TERMUX Android Build
+name: MOTO TERMUX — upstream Termux build
 on:
   push:
     branches: [main]
-    paths: ["android/**", ".github/workflows/android-build.yml"]
+    paths: [".github/workflows/android-build.yml"]
   workflow_dispatch:
 permissions:
   contents: write
@@ -12,35 +12,67 @@ jobs:
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+      TERMUX_PACKAGE_VARIANT: apt-android-7
+      TERMUX_APP_VERSION_NAME: 0.118.3+mototermux
+      TERMUX_APK_VERSION_TAG: moto-termux-preview
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout MOTO TERMUX
+        uses: actions/checkout@v4
+      - name: Checkout official Termux application source
+        uses: actions/checkout@v4
+        with:
+          repository: termux/termux-app
+          ref: master
+          path: android/termux-upstream
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
-      - name: Install Android SDK packages
+      - name: Install Android SDK and NDK
         run: |
           yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses || true
-          "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "8.9"
-      - name: Build APK
-        working-directory: android
-        run: gradle --no-daemon assembleDebug
-      - name: Verify APK
-        run: test -s android/app/build/outputs/apk/debug/app-debug.apk
-      - name: Name APK for download
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk android/moto-termux.apk
-      - name: Publish latest APK
+          "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" \
+            "platform-tools" "platforms;android-36" "build-tools;36.0.0" \
+            "ndk;29.0.14206865"
+      - name: Rebrand visible application name
+        working-directory: android/termux-upstream
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("app/build.gradle")
+          s = p.read_text()
+          old = 'manifestPlaceholders.TERMUX_APP_NAME = "Termux"'
+          new = 'manifestPlaceholders.TERMUX_APP_NAME = "MOTO TERMUX"'
+          if old not in s:
+              raise SystemExit("Expected upstream app-name setting was not found; refusing an unsafe patch.")
+          p.write_text(s.replace(old, new, 1))
+          PY
+      - name: Build genuine Termux application and Android 7+ bootstrap
+        working-directory: android/termux-upstream
+        run: ./gradlew --no-daemon assembleDebug
+      - name: Verify universal APK
+        run: |
+          APK="android/termux-upstream/app/build/outputs/apk/debug/termux-app_${TERMUX_APK_VERSION_TAG}_universal.apk"
+          test -s "$APK"
+          "${ANDROID_HOME}/build-tools/36.0.0/apksigner" verify "$APK"
+          mkdir -p dist
+          cp "$APK" dist/moto-termux-preview.apk
+          sha256sum dist/moto-termux-preview.apk > dist/moto-termux-preview.apk.sha256
+      - name: Publish preview APK
         uses: ncipollo/release-action@v1
         with:
-          tag: android-latest
-          name: MOTO TERMUX Android — dernière compilation
+          tag: android-termux-preview
+          name: MOTO TERMUX — aperçu basé sur Termux officiel
+          body: |
+            APK de prévisualisation compilé depuis le dépôt officiel termux/termux-app.
+            Nom affiché personnalisé : MOTO TERMUX.
+            Variante bootstrap : apt-android-7 (Android 7 et versions ultérieures).
+            Cette compilation utilise la configuration de signature debug publique de l'amont : elle sert aux essais uniquement, pas à une distribution de confiance ni à des mises à jour pérennes.
+            Le package Android reste com.termux pour conserver la compatibilité avec le bootstrap et les dépôts Termux.
           prerelease: true
           allowUpdates: true
           replacesArtifacts: true
           makeLatest: false
-          artifacts: android/moto-termux.apk
+          artifacts: dist/moto-termux-preview.apk,dist/moto-termux-preview.apk.sha256
           artifactContentType: application/vnd.android.package-archive
           token: ${{ secrets.GITHUB_TOKEN }}
