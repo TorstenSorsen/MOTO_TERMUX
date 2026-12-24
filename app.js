@@ -47,6 +47,16 @@ function parse(line) {
   if (active) tokens.push(token);
   return tokens;
 }
+function hasShellOperators(line) {
+  let quoted = false, escaped = false;
+  for (const ch of line) {
+    if (escaped) { escaped = false; continue; }
+    if (ch === "\\") { escaped = true; continue; }
+    if (ch === '"') { quoted = !quoted; continue; }
+    if (!quoted && ["|", "<", ">", ";", "&"].includes(ch)) return true;
+  }
+  return false;
+}
 function validName(name) {
   return typeof name === "string" && /^[a-zA-Z0-9_-]{1,32}$/.test(name);
 }
@@ -121,6 +131,11 @@ function executeLine(raw, context = { recordHistory: true, depth: 0, budget: { c
     historyIndex = history.length;
   }
   context.budget.count++;
+  if (hasShellOperators(line)) {
+    print("Syntaxe Bash non prise en charge : &&, ||, |, ; et redirections ne sont pas exécutés dans la version Web.", "error");
+    print("Cette interface ne lance aucun processus système. Utilise l’APK Android natif pour un vrai shell Termux.", "warning");
+    return;
+  }
   let parts;
   try { parts = parse(line); }
   catch (error) { print(error.message, "error"); return; }
@@ -158,6 +173,7 @@ function executeLine(raw, context = { recordHistory: true, depth: 0, budget: { c
         "import — choisir un fichier texte (64 Ko max.)",
         "limits — afficher les limites de sécurité",
         "about / version — informations sur le projet",
+        "selftest — vérifier les fonctions locales de la version Web",
         "exit — afficher le message de fin de session",
         "Astuce : un script importé peut contenir plusieurs commandes, une par ligne."
       ]);
@@ -226,7 +242,7 @@ function executeLine(raw, context = { recordHistory: true, depth: 0, budget: { c
       break;
     case "status":
       section("ÉTAT DE LA SESSION", [
-        "application: MOTO TERMUX 2.0.0",
+        "application: MOTO TERMUX Web 2.1.0",
         "connexion déclarée: " + (navigator.onLine ? "en ligne" : "hors ligne"),
         "contexte sécurisé: " + (window.isSecureContext ? "oui" : "non"),
         "scripts enregistrés: " + Object.keys(getScripts()).length,
@@ -326,13 +342,34 @@ function executeLine(raw, context = { recordHistory: true, depth: 0, budget: { c
     case "about":
     case "version":
       section("MOTO TERMUX", [
-        "Version 2.0.0 — terminal Web local.",
+        "Version 2.1.0 — interface Web locale, sans shell système.",
         "Les commandes exécutent uniquement du JavaScript dans cette page.",
         "Aucun serveur distant ne reçoit les commandes.",
         "Les scripts sont des séquences de commandes intégrées, jamais du JavaScript arbitraire.",
         "Dépôt : github.com/TorstenSorsen/MOTO_TERMUX"
       ]);
       break;
+    case "selftest": {
+      const checks = [];
+      try {
+        const sample = parse('echo "MOTO TERMUX"');
+        checks.push(["analyse des arguments", sample.length === 2 && sample[1] === "MOTO TERMUX"]);
+      } catch { checks.push(["analyse des arguments", false]); }
+      try {
+        const key = "__moto_termux_test__";
+        localStorage.setItem(key, "ok");
+        checks.push(["stockage local", localStorage.getItem(key) === "ok"]);
+        localStorage.removeItem(key);
+      } catch { checks.push(["stockage local", false]); }
+      checks.push(["contexte HTTPS", window.isSecureContext]);
+      checks.push(["service worker", "serviceWorker" in navigator]);
+      section("AUTO-TEST WEB (PAS UN TEST DU SHELL NATIF)", checks.map(([name, ok]) =>
+        (ok ? "OK  " : "ECHEC  ") + name
+      ));
+      print("Résultat : " + checks.filter(([, ok]) => ok).length + "/" + checks.length + " contrôles Web réussis.");
+      print("Ce test ne valide ni Bash, ni l’accès aux fichiers Android, ni l’installation de l’APK.", "warning");
+      break;
+    }
     case "exit":
       print("Session Web toujours active. Ferme l'onglet pour quitter.");
       break;
