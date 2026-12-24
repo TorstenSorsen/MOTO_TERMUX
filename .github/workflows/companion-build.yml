@@ -1,0 +1,62 @@
+name: MOTO TERMUX Android Companion Build
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "android/**"
+      - ".github/workflows/companion-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-companion:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Build Android companion
+        working-directory: android
+        run: gradle --no-daemon assembleDebug
+
+      - name: Verify APK
+        run: |
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          mkdir -p dist-companion
+          cp "$APK" dist-companion/moto-termux-companion.apk
+          sha256sum dist-companion/moto-termux-companion.apk > dist-companion/moto-termux-companion.apk.sha256
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: moto-termux-android-companion
+          path: dist-companion/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish installable companion APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: moto-termux-companion
+          name: MOTO TERMUX Android Companion
+          prerelease: true
+          make_latest: false
+          files: |
+            dist-companion/moto-termux-companion.apk
+            dist-companion/moto-termux-companion.apk.sha256
+          fail_on_unmatched_files: true
