@@ -20,8 +20,8 @@ jobs:
         run: |
           grep -Fq 'case "install":' app.js
           grep -Fq 'install moto-termux' app.js
-          grep -Fq 'https://github.com/TorstenSorsen/MOTO_TERMUX/releases/download/android-signed/moto-termux.apk' app.js
-          grep -Fq 'https://github.com/TorstenSorsen/MOTO_TERMUX/releases/download/android-signed/moto-termux.apk' index.html
+          grep -Fq 'window.location.href = "mototermux://install-termux"' app.js
+          grep -Fq 'href="mototermux://install-termux"' index.html
           grep -Fq 'id="android-apk-download"' index.html
       - name: Verify Web shell boundaries
         run: |
