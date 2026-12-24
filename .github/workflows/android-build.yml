@@ -15,6 +15,7 @@ jobs:
       TERMUX_PACKAGE_VARIANT: apt-android-7
       TERMUX_APP_VERSION_NAME: 0.118.3+mototermux
       TERMUX_APK_VERSION_TAG: moto-termux-preview
+      TERMUX_UPSTREAM_COMMIT: e61a5bec9cb0a4b69476c35d08381a3ab94c6c4d
     steps:
       - name: Checkout MOTO TERMUX
         uses: actions/checkout@v4
@@ -22,7 +23,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: termux/termux-app
-          ref: master
+          ref: e61a5bec9cb0a4b69476c35d08381a3ab94c6c4d
           path: android/termux-upstream
       - uses: actions/setup-java@v4
         with:
@@ -34,6 +35,12 @@ jobs:
           "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" \
             "platform-tools" "platforms;android-36" "build-tools;36.0.0" \
             "ndk;29.0.14206865"
+      - name: Verify pinned upstream source
+        working-directory: android/termux-upstream
+        run: |
+          ACTUAL="$(git rev-parse HEAD)"
+          test "$ACTUAL" = "$TERMUX_UPSTREAM_COMMIT"
+          echo "Building official Termux source commit: $ACTUAL"
       - name: Rebrand visible application name
         working-directory: android/termux-upstream
         run: |
@@ -54,10 +61,22 @@ jobs:
         run: |
           APK="android/termux-upstream/app/build/outputs/apk/debug/termux-app_${TERMUX_APK_VERSION_TAG}_universal.apk"
           test -s "$APK"
-          "${ANDROID_HOME}/build-tools/36.0.0/apksigner" verify "$APK"
+          APKSIGNER="${ANDROID_HOME}/build-tools/36.0.0/apksigner"
+          AAPT="${ANDROID_HOME}/build-tools/36.0.0/aapt"
+          "$APKSIGNER" verify --verbose "$APK"
+          "$AAPT" dump badging "$APK" | grep -F "package: name='com.termux'"
+          "$AAPT" dump badging "$APK" | grep -F "application-label:'MOTO TERMUX'"
           mkdir -p dist
           cp "$APK" dist/moto-termux-preview.apk
           sha256sum dist/moto-termux-preview.apk > dist/moto-termux-preview.apk.sha256
+          {
+            echo "Upstream repository: https://github.com/termux/termux-app"
+            echo "Upstream commit: $TERMUX_UPSTREAM_COMMIT"
+            echo "Package ID: com.termux"
+            echo "Bootstrap: $TERMUX_PACKAGE_VARIANT"
+            echo "Version: $TERMUX_APP_VERSION_NAME"
+            echo "Signing: upstream public debug/test key; preview only"
+          } > dist/BUILD-INFO.txt
       - name: Publish preview APK
         uses: ncipollo/release-action@v1
         with:
@@ -73,6 +92,6 @@ jobs:
           allowUpdates: true
           replacesArtifacts: true
           makeLatest: false
-          artifacts: dist/moto-termux-preview.apk,dist/moto-termux-preview.apk.sha256
+          artifacts: dist/moto-termux-preview.apk,dist/moto-termux-preview.apk.sha256,dist/BUILD-INFO.txt
           artifactContentType: application/vnd.android.package-archive
           token: ${{ secrets.GITHUB_TOKEN }}
