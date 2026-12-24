@@ -1,9 +1,14 @@
 package com.torsten.mototermux
 
 import android.app.Activity
+import android.app.DownloadManager
 import android.content.Intent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.IntentFilter
 import android.os.BatteryManager
 import android.os.Build
+import android.os.Environment
 import android.os.Bundle
 import android.provider.Settings
 import android.net.Uri
@@ -30,6 +35,39 @@ class MainActivity : Activity() {
     private val mainTextColor = 0xFFE7EDF4.toInt()
     private val mutedTextColor = 0xFF91A0AE.toInt()
     private val maxReadBytes = 256 * 1024
+
+    private var termuxDownloadId = -1L
+    private var pendingApkUri: Uri? = null
+    private val termuxApkUrl = "https://github.com/termux/termux-app/releases/download/v0.118.3/termux-app_v0.118.3%2Bapt-android-7-github-debug_universal.apk"
+    private val downloadReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (intent.action != DownloadManager.ACTION_DOWNLOAD_COMPLETE) return
+            val id = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1L)
+            if (id != termuxDownloadId) return
+            val manager = getSystemService(DOWNLOAD_SERVICE) as DownloadManager
+            manager.query(DownloadManager.Query().setFilterById(id)).use { cursor ->
+                if (!cursor.moveToFirst()) {
+                    line("Résultat du téléchargement introuvable.")
+                    termuxDownloadId = -1L
+                    return
+                }
+                val status = cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))
+                if (status != DownloadManager.STATUS_SUCCESSFUL) {
+                    val reason = cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_REASON))
+                    line("Échec du téléchargement Termux (code $reason).")
+                    termuxDownloadId = -1L
+                    return
+                }
+            }
+            pendingApkUri = manager.getUriForDownloadedFile(id)
+            termuxDownloadId = -1L
+            if (pendingApkUri == null) line("Android n'a pas fourni l'APK téléchargé.")
+            else {
+                line("APK Termux téléchargé. Ouverture de l'installateur Android…")
+                openTermuxInstaller()
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -123,6 +161,71 @@ class MainActivity : Activity() {
             setOnClickListener { submitCommand() }
         })
         setContentView(root)
+
+        val downloadFilter = IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE)
+        if (Build.VERSION.SDK_INT >= 33) registerReceiver(downloadReceiver, downloadFilter, Context.RECEIVER_NOT_EXPORTED)
+        else registerReceiver(downloadReceiver, downloadFilter)
+        if (intent?.data?.scheme == "mototermux" && intent.data?.host == "install-termux") downloadTermux()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.data?.scheme == "mototermux" && intent.data?.host == "install-termux") downloadTermux()
+    }
+
+    override fun onDestroy() {
+        try { unregisterReceiver(downloadReceiver) } catch (_: Exception) {}
+        super.onDestroy()
+    }
+
+    private fun downloadTermux() {
+        if (termuxDownloadId != -1L) {
+            line("Téléchargement Termux déjà en cours.")
+            return
+        }
+        try {
+            val request = DownloadManager.Request(Uri.parse(termuxApkUrl))
+                .setTitle("Termux")
+                .setDescription("Téléchargement de l'application Termux")
+                .setMimeType("application/vnd.android.package-archive")
+                .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                .setDestinationInExternalFilesDir(this, Environment.DIRECTORY_DOWNLOADS, "termux-v0.118.3.apk")
+            termuxDownloadId = (getSystemService(DOWNLOAD_SERVICE) as DownloadManager).enqueue(request)
+            line("Téléchargement de Termux lancé par Android.")
+            line("L'installateur sera ouvert automatiquement à la fin du téléchargement.")
+        } catch (e: Exception) {
+            termuxDownloadId = -1L
+            line("Impossible de lancer le téléchargement : " + (e.message ?: "erreur inconnue"))
+        }
+    }
+
+    private fun openTermuxInstaller() {
+        val uri = pendingApkUri ?: return
+        if (Build.VERSION.SDK_INT >= 26 && !packageManager.canRequestPackageInstalls()) {
+            line("Autorise MOTO TERMUX à installer des applications dans les paramètres Android.")
+            startActivityForResult(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")), 4102)
+            return
+        }
+        try {
+            val install = Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(uri, "application/vnd.android.package-archive")
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            startActivity(install)
+            line("Installateur Android ouvert : confirme l'installation de Termux.")
+        } catch (e: Exception) {
+            line("Impossible d'ouvrir l'installateur : " + (e.message ?: "erreur inconnue"))
+        }
+    }
+
+    @Deprecated("Android settings return callback")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == 4102) {
+            if (Build.VERSION.SDK_INT < 26 || packageManager.canRequestPackageInstalls()) openTermuxInstaller()
+            else line("Autorisation non accordée : installation non lancée.")
+        }
     }
 
     private fun submitCommand() {
