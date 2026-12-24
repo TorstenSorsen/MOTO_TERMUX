@@ -154,3 +154,4 @@ jobs:
           artifacts: dist/moto-termux-preview.apk,dist/moto-termux-preview.apk.sha256,dist/BUILD-INFO.txt
           artifactContentType: application/vnd.android.package-archive
           token: ${{ secrets.GITHUB_TOKEN }}
+# Manual rebuild requested after repository signing secrets were configured.
