@@ -55,7 +55,6 @@ jobs:
               raise SystemExit("Expected upstream manifest placeholder was not found.")
           p.write_text(s.replace(old, new, 1))
 
-          # The launcher label comes from an XML entity, not the manifest placeholder.
           p = Path("app/src/main/res/values/strings.xml")
           s = p.read_text()
           old = '<!ENTITY TERMUX_APP_NAME "Termux">'
@@ -105,10 +104,8 @@ jobs:
           APK="app/build/outputs/apk/release/termux-app_${TERMUX_APK_VERSION_TAG}_universal.apk"
           test -s "$APK"
           KEYSTORE="$RUNNER_TEMP/moto-termux-release.jks"
-          # GitHub secrets may be pasted with line breaks or spaces; normalize whitespace.
           printf '%s' "$MOTO_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$KEYSTORE"
           test -s "$KEYSTORE" || { echo "Decoded keystore is empty."; exit 1; }
-          # Validate the decoded keystore and credentials before signing; never print secrets.
           keytool -list -keystore "$KEYSTORE" -storepass "$MOTO_KEYSTORE_PASSWORD" -alias "$MOTO_KEY_ALIAS" >/dev/null
           mkdir -p "$GITHUB_WORKSPACE/dist-signed"
           "${ANDROID_HOME}/build-tools/36.0.0/apksigner" sign \
@@ -157,4 +154,4 @@ jobs:
           artifacts: dist/moto-termux-preview.apk,dist/moto-termux-preview.apk.sha256,dist/BUILD-INFO.txt
           artifactContentType: application/vnd.android.package-archive
           token: ${{ secrets.GITHUB_TOKEN }}
-# Manual rebuild requested after repository signing secrets were configured.
+# Trigger signed rebuild after rotating the release keystore.
