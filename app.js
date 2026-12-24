@@ -149,14 +149,14 @@ function executeLine(raw, context = { recordHistory: true, depth: 0, budget: { c
         print("Alias accepté : install moto-termux", "info");
         break;
       }
-      print("Téléchargement depuis les releases officielles Termux…", "success");
-      print("Le fichier vient du dépôt officiel Termux. Quand Chrome a fini, appuie sur Ouvrir dans le téléchargement ; Android affichera son installateur et demandera ta confirmation.", "warning");
-      window.location.href = "https://github.com/termux/termux-app/releases/download/v0.118.3/termux-app_v0.118.3%2Bapt-android-7-github-debug_universal.apk";
+      print("Transfert vers l’application Android MOTO TERMUX…", "success");
+      print("L’application native télécharge l’APK puis ouvre l’installateur Android. Une confirmation reste obligatoire.", "warning");
+      window.location.href = "mototermux://install-termux";
       break;
     case "help":
       section("COMMANDES DISPONIBLES", [
         "help — afficher cette aide",
-        "install termux — télécharger l’APK Android Termux",
+        "install termux — télécharger puis lancer l’installateur Android (application native requise)",
         "install moto-termux — alias de install termux",
         "clear — effacer l'écran",
         "date / time — date et heure locales",
