@@ -51,7 +51,16 @@ jobs:
           old = 'manifestPlaceholders.TERMUX_APP_NAME = "Termux"'
           new = 'manifestPlaceholders.TERMUX_APP_NAME = "MOTO TERMUX"'
           if old not in s:
-              raise SystemExit("Expected upstream app-name setting was not found; refusing an unsafe patch.")
+              raise SystemExit("Expected upstream manifest placeholder was not found.")
+          p.write_text(s.replace(old, new, 1))
+
+          # The launcher label comes from an XML entity, not the manifest placeholder.
+          p = Path("app/src/main/res/values/strings.xml")
+          s = p.read_text()
+          old = '<!ENTITY TERMUX_APP_NAME "Termux">'
+          new = '<!ENTITY TERMUX_APP_NAME "MOTO TERMUX">'
+          if old not in s:
+              raise SystemExit("Expected upstream app-name XML entity was not found.")
           p.write_text(s.replace(old, new, 1))
           PY
       - name: Build genuine Termux application and Android 7+ bootstrap
