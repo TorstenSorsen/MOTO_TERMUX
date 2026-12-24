@@ -1,5 +1,5 @@
 "use strict";
-const CACHE = "moto-termux-pwa-v3";
+const CACHE = "moto-termux-pwa-v4";
 const SHELL = ["./", "./index.html", "./style.css", "./app.js", "./manifest.webmanifest", "./icons/icon.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
