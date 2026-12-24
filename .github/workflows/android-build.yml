@@ -105,8 +105,11 @@ jobs:
           APK="app/build/outputs/apk/release/termux-app_${TERMUX_APK_VERSION_TAG}_universal.apk"
           test -s "$APK"
           KEYSTORE="$RUNNER_TEMP/moto-termux-release.jks"
-          printf '%s' "$MOTO_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
-          test -s "$KEYSTORE"
+          # GitHub secrets may be pasted with line breaks or spaces; normalize whitespace.
+          printf '%s' "$MOTO_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$KEYSTORE"
+          test -s "$KEYSTORE" || { echo "Decoded keystore is empty."; exit 1; }
+          # Validate the decoded keystore and credentials before signing; never print secrets.
+          keytool -list -keystore "$KEYSTORE" -storepass "$MOTO_KEYSTORE_PASSWORD" -alias "$MOTO_KEY_ALIAS" >/dev/null
           mkdir -p "$GITHUB_WORKSPACE/dist-signed"
           "${ANDROID_HOME}/build-tools/36.0.0/apksigner" sign \
             --ks "$KEYSTORE" \
