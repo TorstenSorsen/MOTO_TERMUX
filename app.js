@@ -149,8 +149,8 @@ function executeLine(raw, context = { recordHistory: true, depth: 0, budget: { c
         print("Alias accepté : install moto-termux", "info");
         break;
       }
-      print("Téléchargement de l’APK MOTO TERMUX signé…", "success");
-      print("À la fin du téléchargement, ouvre le fichier depuis les téléchargements Chrome. Android affichera son installateur et peut demander d’autoriser Chrome comme source d’installation.", "warning");
+      print("Téléchargement de l’APK officiel Termux…", "success");
+      print("À la fin du téléchargement, ouvre Termux depuis les téléchargements Chrome. Android affichera son installateur et demandera ta confirmation.", "warning");
       window.location.href = "https://github.com/TorstenSorsen/MOTO_TERMUX/releases/download/android-signed/moto-termux.apk";
       break;
     case "help":
