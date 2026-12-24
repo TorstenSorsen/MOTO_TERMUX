@@ -232,7 +232,7 @@ class MainActivity : Activity() {
                 }
                 "cd" -> {
                     require(rest.size <= 1) { "Usage : cd <dossier>" }
-                    val target = resolvePath(rest.firstOrNull() ?: home.absolutePath)
+                    val target = if (rest.isEmpty()) home else resolvePath(rest[0])
                     require(target.exists() && target.isDirectory) { "Dossier introuvable." }
                     currentDir = target
                     line("Dossier courant : ${promptPath()}")
