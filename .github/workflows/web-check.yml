@@ -17,14 +17,15 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validate JavaScript syntax
         run: node --check app.js
-      - name: Verify installer command and button
+      - name: Verify Termux installer command and button
         run: |
           grep -Fq 'case "install":' app.js
           grep -Fq 'install moto-termux' app.js
-          grep -Fq 'case "install":' app.js
+          grep -Fq 'if (cmd === "bash/install") cmd = "install";' app.js
+          grep -Fq 'bash/install termux' app.js
           grep -Fq 'termux-app_v0.118.3%2Bapt-android-7-github-debug_universal.apk' app.js
           grep -Fq 'termux-app_v0.118.3%2Bapt-android-7-github-debug_universal.apk' index.html
-          grep -Fq 'moto-termux-pwa-v5' sw.js
+          grep -Fq 'moto-termux-pwa-v6' sw.js
           grep -Fq 'id="android-apk-download"' index.html
       - name: Verify Web shell boundaries
         run: |
