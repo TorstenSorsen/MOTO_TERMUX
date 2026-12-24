@@ -13,6 +13,7 @@ jobs:
       ANDROID_HOME: /usr/local/lib/android/sdk
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
       TERMUX_PACKAGE_VARIANT: apt-android-7
+      TERMUX_SPLIT_APKS_FOR_RELEASE_BUILDS: "0"
       TERMUX_APP_VERSION_NAME: 0.118.3+mototermux
       TERMUX_APK_VERSION_TAG: moto-termux-preview
       TERMUX_UPSTREAM_COMMIT: e61a5bec9cb0a4b69476c35d08381a3ab94c6c4d
@@ -87,6 +88,51 @@ jobs:
             echo "Version: $TERMUX_APP_VERSION_NAME"
             echo "Signing: upstream public debug/test key; preview only"
           } > dist/BUILD-INFO.txt
+      - name: Build and sign installable release APK
+        if: ${{ secrets.MOTO_KEYSTORE_BASE64 != '' && secrets.MOTO_KEYSTORE_PASSWORD != '' && secrets.MOTO_KEY_ALIAS != '' && secrets.MOTO_KEY_PASSWORD != '' }}
+        working-directory: android/termux-upstream
+        env:
+          MOTO_KEYSTORE_BASE64: ${{ secrets.MOTO_KEYSTORE_BASE64 }}
+          MOTO_KEYSTORE_PASSWORD: ${{ secrets.MOTO_KEYSTORE_PASSWORD }}
+          MOTO_KEY_ALIAS: ${{ secrets.MOTO_KEY_ALIAS }}
+          MOTO_KEY_PASSWORD: ${{ secrets.MOTO_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          ./gradlew --no-daemon assembleRelease
+          APK="app/build/outputs/apk/release/termux-app_${TERMUX_APK_VERSION_TAG}_universal.apk"
+          test -s "$APK"
+          KEYSTORE="$RUNNER_TEMP/moto-termux-release.jks"
+          printf '%s' "$MOTO_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
+          test -s "$KEYSTORE"
+          mkdir -p "$GITHUB_WORKSPACE/dist-signed"
+          "${ANDROID_HOME}/build-tools/36.0.0/apksigner" sign \
+            --ks "$KEYSTORE" \
+            --ks-key-alias "$MOTO_KEY_ALIAS" \
+            --ks-pass env:MOTO_KEYSTORE_PASSWORD \
+            --key-pass env:MOTO_KEY_PASSWORD \
+            --out "$GITHUB_WORKSPACE/dist-signed/moto-termux.apk" "$APK"
+          "${ANDROID_HOME}/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$GITHUB_WORKSPACE/dist-signed/moto-termux.apk"
+          sha256sum "$GITHUB_WORKSPACE/dist-signed/moto-termux.apk" > "$GITHUB_WORKSPACE/dist-signed/moto-termux.apk.sha256"
+          rm -f "$KEYSTORE"
+
+      - name: Publish signed installable APK
+        if: ${{ secrets.MOTO_KEYSTORE_BASE64 != '' && secrets.MOTO_KEYSTORE_PASSWORD != '' && secrets.MOTO_KEY_ALIAS != '' && secrets.MOTO_KEY_PASSWORD != '' }}
+        uses: ncipollo/release-action@v1
+        with:
+          tag: android-signed
+          name: MOTO TERMUX — APK signé
+          body: |
+            APK de distribution compilé depuis le code officiel Termux et signé avec la clé privée durable du propriétaire du dépôt.
+            Conserver cette clé en sécurité : les futures mises à jour devront utiliser exactement la même clé.
+            Package Android : com.termux.
+          prerelease: false
+          allowUpdates: true
+          replacesArtifacts: true
+          makeLatest: false
+          artifacts: dist-signed/moto-termux.apk,dist-signed/moto-termux.apk.sha256
+          artifactContentType: application/vnd.android.package-archive
+          token: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Publish preview APK
         uses: ncipollo/release-action@v1
         with:
