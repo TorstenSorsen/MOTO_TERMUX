@@ -1,0 +1,25 @@
+{
+  "id": "./",
+  "name": "MOTO TERMUX",
+  "short_name": "MOTO TERMUX",
+  "description": "Interface Web installable MOTO TERMUX. Les commandes Web sont limitées au navigateur.",
+  "lang": "fr-FR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#090d12",
+  "theme_color": "#090d12",
+  "categories": [
+    "utilities",
+    "developer"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
