@@ -10,7 +10,7 @@
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon.svg">
 <link rel="stylesheet" href="style.css">
-<script src="app.js?v=20261224-3" defer></script>
+<script src="app.js?v=20261224-4" defer></script>
 </head>
 <body>
 <main class="shell">
@@ -50,7 +50,7 @@
 </section>
 <section class="tool-grid">
   <article class="tool-card"><span class="card-icon">▣</span><div><h2>Installer la version web</h2><p>Ajouter MOTO TERMUX à l’écran d’accueil depuis Chrome. Cette PWA reste une application Web.</p><button id="pwa-install" type="button" disabled>INSTALLATION WEB INDISPONIBLE</button><small id="pwa-status" class="pwa-status">Vérification de la compatibilité…</small></div></article>
-  <article class="tool-card"><span class="card-icon">⬇</span><div><h2>Installer Termux officiel sur Android</h2><p>Demander à l’application Android native de télécharger Termux puis d’ouvrir l’installateur système. MOTO TERMUX Android doit déjà être installé.</p><a class="button-link" href="mototermux://install-termux" id="android-apk-download">TÉLÉCHARGER ET LANCER L’INSTALLATION ↗</a><small class="pwa-status">Source APK : termux/termux-app · package com.termux · confirmation Android obligatoire</small></div></article>
+  <article class="tool-card"><span class="card-icon">⬇</span><div><h2>Installer Termux officiel sur Android</h2><p>Télécharger directement l’APK officiel de Termux depuis cette PWA. Aucun compagnon MOTO TERMUX n’est requis.</p><a class="button-link" href="https://github.com/termux/termux-app/releases/download/v0.118.3/termux-app_v0.118.3%2Bapt-android-7-github-debug_universal.apk" id="android-apk-download" target="_blank" rel="noopener">TÉLÉCHARGER ET LANCER L’INSTALLATION ↗</a><small class="pwa-status">Source APK : termux/termux-app · package com.termux · confirmation Android obligatoire</small></div></article>
   <article class="tool-card"><span class="card-icon">⌁</span><div><h2>Diagnostics navigateur</h2><p>Plateforme déclarée, langue, connexion et dimensions d'écran.</p><button data-command="device" type="button">EXÉCUTER DEVICE ↗</button></div></article>
   <article class="tool-card"><span class="card-icon">▤</span><div><h2>Fichiers locaux</h2><p>Importer un script texte sélectionné ou exporter un script enregistré.</p><button id="import-btn" type="button">IMPORTER UN FICHIER ↗</button></div></article>
   <article class="tool-card"><span class="card-icon">▣</span><div><h2>Gestionnaire de scripts</h2><p>Enregistrer et relancer des séquences avec limites anti-boucle.</p><button data-command="scripts" type="button">VOIR LES SCRIPTS ↗</button></div></article>
