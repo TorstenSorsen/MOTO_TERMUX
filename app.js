@@ -139,8 +139,9 @@ function executeLine(raw, context = { recordHistory: true, depth: 0, budget: { c
   let parts;
   try { parts = parse(line); }
   catch (error) { print(error.message, "error"); return; }
-  const cmd = (parts.shift() || "").toLowerCase();
+  let cmd = (parts.shift() || "").toLowerCase();
   const args = parts;
+  if (cmd === "bash/install") cmd = "install";
 
   switch (cmd) {
     case "install":
@@ -154,7 +155,7 @@ function executeLine(raw, context = { recordHistory: true, depth: 0, budget: { c
         break;
       }
       print("Ouverture du téléchargement officiel de Termux…", "success");
-      print("Quand Chrome a terminé, ouvre le fichier téléchargé et confirme l’installation Android. Aucune application compagnon MOTO TERMUX n’est nécessaire.", "warning");
+      print("Chrome télécharge l’APK officiel. Selon Android/Chrome, il faudra toucher la notification du téléchargement pour ouvrir l’installateur, puis confirmer. Une PWA ne peut pas forcer cette ouverture ni réduire toutes les étapes à un seul Oui/Non.", "warning");
       const apk = document.createElement("a");
       apk.href = "https://github.com/termux/termux-app/releases/download/v0.118.3/termux-app_v0.118.3%2Bapt-android-7-github-debug_universal.apk";
       apk.target = "_blank";
@@ -167,7 +168,8 @@ function executeLine(raw, context = { recordHistory: true, depth: 0, budget: { c
     case "help":
       section("COMMANDES DISPONIBLES", [
         "help — afficher cette aide",
-        "install termux — télécharger l’APK officiel Termux depuis cette PWA",
+        "install termux — télécharger l’APK officiel Termux",
+        "bash/install termux — alias d’installation Android de Termux",
         "install moto-termux — alias de install termux",
         "clear — effacer l'écran",
         "date / time — date et heure locales",
