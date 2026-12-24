@@ -145,9 +145,9 @@ function executeLine(raw, context = { recordHistory: true, depth: 0, budget: { c
   switch (cmd) {
     case "install":
       if (args[0] !== "moto-termux") { print("Usage : install moto-termux", "warning"); break; }
-      print("Téléchargement de l'APK Android depuis GitHub Releases…", "success");
-      print("Android demandera confirmation avant toute installation.", "warning");
-      window.location.href = "https://github.com/TorstenSorsen/MOTO_TERMUX/releases/download/android-signed/moto-termux.apk";
+      print("Ouverture de la fiche officielle Termux sur F-Droid…", "success");
+      print("Télécharge l’APK depuis cette fiche. Android et les contrôles parentaux peuvent demander une autorisation avant l’installation.", "warning");
+      window.location.href = "https://f-droid.org/packages/com.termux/";
       break;
     case "help":
       section("COMMANDES DISPONIBLES", [
